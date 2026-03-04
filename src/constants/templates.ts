@@ -6,7 +6,6 @@ export const HTML_TEMPLATES = {
 <head>
 <title>Cover</title>
 <link rel="stylesheet" href="style.css" type="text/css"/>
-<link rel="stylesheet" href="style.css" type="text/css"/>
 </head>
 <body class="cover">
 <svg xmlns="http://www.w3.org/2000/svg" class="cover-svg" viewBox="0 0 600 852">

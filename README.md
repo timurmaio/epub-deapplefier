@@ -1,24 +1,26 @@
 # EPUB Deapplefier
 
-A Deno utility that converts Apple Books EPUB files to standard EPUB format by removing
-Apple-specific elements and creating a standard-compliant EPUB structure.
+> ⚠️ **Experimental** — Not production-ready. Use at your own risk. This is a side project I built to scratch my own itch. Things may break, APIs may change. Feedback welcome though!
 
-## Features
+A Deno CLI that strips Apple Books cruft from EPUBs and spits out clean, standards-compliant files. Basically: you've got an EPUB that came through Apple Books, it's got `iTunesArtwork` and other proprietary junk — this tool fixes that.
 
-- Converts iTunesArtwork to standard EPUB cover image
-- Creates responsive SVG-based cover page
-- Updates content.opf with required metadata
-- Preserves existing styles while adding cover-specific CSS
-- Sanitizes special characters in filenames
-- Provides verbose mode for debugging
-- Handles cleanup of temporary files
+## What it does
+
+- Converts `iTunesArtwork` → standard `cover.jpg`
+- Creates an SVG-based cover page
+- Updates `content.opf` with proper metadata
+- Keeps your existing styles, adds cover CSS
+- Sanitizes filenames for weird characters
+- Cleans up Apple-specific metadata and temp files
 
 ## Requirements
 
-- [Deno](https://deno.land/) 1.x or higher
-- `zip` command-line utility
+- [Deno](https://deno.land/) 1.x+
+- `zip` (command-line)
 
-## Installation
+For development: [EPUB Check](https://github.com/w3c/epubcheck) — needed for the validation test to pass
+
+## Install
 
 ```bash
 git clone https://github.com/timurmaio/epub-deapplefier.git
@@ -27,40 +29,46 @@ cd epub-deapplefier
 
 ## Usage
 
-```bash
-# Using deno task
-deno task start "path/to/book.epub"
+**Important:** The tool works on an **extracted EPUB directory**, not a `.epub` file. EPUBs are ZIPs — extract first:
 
-# Or run directly
-deno run --allow-read --allow-write --allow-run src/main.ts "path/to/book.epub"
+```bash
+unzip your-book.epub -d extracted-book/
 ```
 
-The utility will:
+Then run:
 
-1. Create a temporary working directory
-2. Copy all files from the source EPUB
-3. Convert iTunesArtwork to cover.jpg
-4. Create cover.xhtml with SVG wrapper
-5. Update content.opf with necessary metadata
-6. Generate a new EPUB file named `<author>-<title>.epub`
-7. Clean up temporary files
+```bash
+# Using deno task
+deno task start "path/to/extracted-book/"
+
+# Or directly
+deno run --allow-read --allow-write --allow-run src/main.ts "path/to/extracted-book/"
+```
+
+Output: `<author>-<title>.epub` next to the source directory.
 
 ## Development
 
-### Project Structure
+### Project structure
 
 ```
 epub-deapplefier/
 ├── src/
-│   ├── main.ts                # Entry point
-│   ├── processor/
-│   │   ├── epub-processor.ts  # Core processing logic
-│   │   └── types.ts          # TypeScript interfaces
+│   ├── main.ts
 │   ├── constants/
-│   │   ├── paths.ts          # File paths and patterns
-│   │   └── templates.ts      # HTML/CSS templates
+│   │   ├── paths.ts
+│   │   └── templates.ts
+│   ├── processor/
+│   │   ├── base-processor.ts
+│   │   ├── cleanup-processor.ts
+│   │   ├── content-processor.ts
+│   │   ├── cover-processor.ts
+│   │   ├── epub-builder.ts
+│   │   ├── epub-processor.ts
+│   │   └── metadata-processor.ts
 │   └── utils/
-│       └── fs.ts             # File system utilities
+│       ├── epub-validator.ts
+│       └── fs.ts
 └── tests/
     ├── processor/
     │   └── epub-processor.test.ts
@@ -68,67 +76,24 @@ epub-deapplefier/
         └── fs.test.ts
 ```
 
-### Available Commands
+### Commands
 
 ```bash
-# Run the utility
-deno task start <path>
-
-# Run tests
-deno task test
-
-# Format code
-deno task fmt
-
-# Lint code
-deno task lint
+deno task start <path>   # Run the tool
+deno task test           # Run tests
+deno task fmt            # Format
+deno task lint           # Lint
+deno task check          # Type check
 ```
-
-### Technical Details
-
-#### EPUB Processing Steps
-
-1. **Cover Processing**
-   - Locates and processes iTunesArtwork
-   - Creates cover HTML and CSS files
-   - Updates content.opf with cover information
-   - Handles SVG viewbox for cover display
-
-2. **Content Processing**
-   - Validates XML structure
-   - Cleans up metadata formatting
-   - Manages content.opf updates
-
-3. **Metadata Processing**
-   - Extracts title and author from content.opf
-   - Sanitizes strings for filenames
-   - Handles file path generation
-
-4. **Cleanup Processing**
-   - Removes Apple-specific metadata
-   - Cleans up temporary files
-   - Handles iTunesArtwork removal
-
-5. **EPUB Building**
-   - Creates proper EPUB structure
-   - Handles mimetype file requirements
-   - Manages ZIP compression levels
-   - Validates final EPUB file
 
 ## Contributing
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Run tests (`deno task test`)
-4. Format code (`deno task fmt`)
-5. Commit your changes (`git commit -m 'Add some amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
+PRs welcome. Fork, branch, run tests, format, push. Standard flow.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT — see [LICENSE](LICENSE).
 
-## Author
+---
 
-Timur Makarov
+*Built with Deno. No npm, no node_modules, no regrets.*
